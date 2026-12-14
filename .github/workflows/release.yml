@@ -1,0 +1,115 @@
+name: Release Windows & macOS Packages
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag (e.g. v3.0.0)"
+        required: true
+        default: "v3.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-packages:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine version
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build Windows & macOS release zips
+        run: |
+          python3 scripts/build_releases.py --version "${{ steps.meta.outputs.version }}" --out release-artifacts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-artifacts
+          path: release-artifacts/*
+
+  verify-macos:
+    needs: build-packages
+    runs-on: macos-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-artifacts
+          path: dist-check
+      - name: Verify macOS archive permissions & bash syntax
+        run: |
+          VER="${{ needs.build-packages.outputs.version }}"
+          unzip -q "dist-check/douyin-chat-turbo-${VER}-macos.zip" -d unpacked
+          cd "unpacked/douyin-chat-turbo-${VER}-macos"
+          test -x start.command
+          test -x login.command
+          test -x stop.command
+          test -f frontend/dist/index.html
+          bash -n start.command
+          bash -n login.command
+          bash -n stop.command
+          python3 -m py_compile extractor/web_scraper.py backend/control_panel.py extract.py login.py
+
+  verify-windows:
+    needs: build-packages
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-artifacts
+          path: dist-check
+      - name: Verify Windows archive layout & Python syntax
+        shell: pwsh
+        run: |
+          $ver = "${{ needs.build-packages.outputs.version }}"
+          Expand-Archive "dist-check/douyin-chat-turbo-$ver-windows.zip" -DestinationPath unpacked
+          $dir = "unpacked/douyin-chat-turbo-$ver-windows"
+          if (-not (Test-Path "$dir/start.bat")) { throw "Missing start.bat" }
+          if (-not (Test-Path "$dir/frontend/dist/index.html")) { throw "Missing frontend/dist/index.html" }
+          python -m py_compile "$dir/extractor/web_scraper.py" "$dir/backend/control_panel.py" "$dir/extract.py" "$dir/login.py"
+
+  publish-release:
+    needs: [build-packages, verify-macos, verify-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-artifacts
+          path: release-artifacts
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER="${{ needs.build-packages.outputs.version }}"
+          gh release create "$VER" release-artifacts/* \
+            --title "Douyin Chat Turbo $VER (Windows & macOS)" \
+            --notes "双端免 Node.js 一键启动包（内置预编译前端 dist）：Windows 解压双击 start.bat，macOS（Apple Silicon / Intel 通用）解压双击 start.command。" \
+            --latest || gh release upload "$VER" release-artifacts/* --clobber

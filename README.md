@@ -2,7 +2,22 @@
 
 高速抖音私信本地采集引擎与极简双端 Web 浏览器。基于纯 Python 多连接 Protobuf 协议直连采集，支持本地 SQLite 归档、加密媒体解密回填、ChatLab 格式导出与自动化定时同步。
 
-**快速导航**：[核心亮点](#核心亮点) · [界面与功能](#界面与功能) · [环境要求](#环境要求) · [部署指南](#部署指南) · [使用说明](#使用说明) · [CLI 与环境变量](#cli-与环境变量) · [隐私与安全](#隐私与安全)
+**快速导航**：[一键下载](#一键下载windows--macos) · [核心亮点](#核心亮点) · [界面与功能](#界面与功能) · [环境要求](#环境要求) · [部署指南](#部署指南) · [使用说明](#使用说明) · [CLI 与环境变量](#cli-与环境变量) · [隐私与安全](#隐私与安全)
+
+---
+
+## 一键下载（Windows / macOS）
+
+两个发布包均已**内置预编译前端（`frontend/dist`），无需安装 Node.js**，只需本机有 Python 3.10+ 即可解压双击启动：
+
+| 平台 | 直接下载链接（v3.0.0） | 启动方式 | 适用系统 |
+|------|------------------------|----------|----------|
+| **Windows 版** | [douyin-chat-turbo-v3.0.0-windows.zip](https://github.com/1992686510qq-hash/douyin-chat-turbo/releases/download/v3.0.0/douyin-chat-turbo-v3.0.0-windows.zip) | 解压后双击 `start.bat`（扫码可双击 `login.bat`） | Windows 10 / 11 (x64) |
+| **macOS 版** | [douyin-chat-turbo-v3.0.0-macos.zip](https://github.com/1992686510qq-hash/douyin-chat-turbo/releases/download/v3.0.0/douyin-chat-turbo-v3.0.0-macos.zip) | 解压后双击 `start.command`（扫码可双击 `login.command`） | macOS 12+（Apple Silicon M 系列 & Intel 通用） |
+
+> - 全部版本与校验文件（`SHA256SUMS.txt`）见 [GitHub Releases](https://github.com/1992686510qq-hash/douyin-chat-turbo/releases/tag/v3.0.0)。
+> - macOS 首次双击若提示“无法验证开发者”，请右键点击 `start.command` →「打开」→「仍要打开」（或在解压目录执行一次 `xattr -dr com.apple.quarantine . && chmod +x *.command *.sh`）。
+> - 跨机迁移记录：将原机器的 `data/chat.db` 与 `data/media/` 拷贝到新机器同目录即可直接浏览；`data/browser_profile/` 绑定本机加密，不要跨机拷贝，在新机器重新登录即可。
 
 ---
 
