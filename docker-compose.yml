@@ -1,0 +1,17 @@
+services:
+  douyin-chat-turbo:
+    build: .
+    container_name: douyin-chat-turbo
+    ports:
+      - "8000:8000"                 # 仅本机访问可改为 "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - TZ=Asia/Shanghai
+      - MODE=all                    # web | scraper | all
+      - HEADLESS=true               # Docker 环境保持 true
+      - CONCURRENCY=240             # 并发连接上限 (1-256)
+      - SCRAPER_INCREMENTAL=true    # 默认增量同步
+      - SCRAPER_FILTER=             # 留空采集全部会话，多个名称用逗号分隔
+      - SCRAPER_SCHEDULE=           # 5 段 cron 表达式，如 "0 */6 * * *"（留空不定时）
+    restart: unless-stopped

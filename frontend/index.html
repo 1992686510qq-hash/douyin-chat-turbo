@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Douyin Chat Turbo</title>
+    <script>
+      (function () {
+        var raw = localStorage.getItem('dct_theme') || localStorage.getItem('theme') || 'light';
+        var map = {
+          light: 'light',
+          wechat: 'light',
+          dark: 'dark',
+          purple: 'dark',
+          slate: 'slate',
+          ocean: 'slate',
+          parchment: 'parchment',
+          warm: 'parchment'
+        };
+        var theme = map[raw] || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

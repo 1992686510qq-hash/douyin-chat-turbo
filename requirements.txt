@@ -1,0 +1,19 @@
+# Core IM engine (Pure-Python Protobuf + high-concurrency HTTP)
+aiohttp
+brotli
+orjson
+protobuf
+
+# Media decryption & image conversion (AES-GCM / CENC / HEIC -> JPEG)
+cryptography
+Pillow
+pillow-heif
+
+# Browser login & remote QR session helper
+playwright
+
+# Web server & scheduler
+fastapi
+uvicorn
+pydantic
+apscheduler
