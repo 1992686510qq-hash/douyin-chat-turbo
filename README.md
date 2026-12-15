@@ -10,12 +10,12 @@
 
 两个发布包均已**内置预编译前端（`frontend/dist`），无需安装 Node.js**，只需本机有 Python 3.10+ 即可解压双击启动：
 
-| 平台 | 直接下载链接（v3.0.0） | 启动方式 | 适用系统 |
+| 平台 | 直接下载链接（v3.0.1） | 启动方式 | 适用系统 |
 |------|------------------------|----------|----------|
-| **Windows 版** | [douyin-chat-turbo-v3.0.0-windows.zip](https://github.com/1992686510qq-hash/douyin-chat-turbo/releases/download/v3.0.0/douyin-chat-turbo-v3.0.0-windows.zip) | 解压后双击 `start.bat`（扫码可双击 `login.bat`） | Windows 10 / 11 (x64) |
-| **macOS 版** | [douyin-chat-turbo-v3.0.0-macos.zip](https://github.com/1992686510qq-hash/douyin-chat-turbo/releases/download/v3.0.0/douyin-chat-turbo-v3.0.0-macos.zip) | 解压后双击 `start.command`（扫码可双击 `login.command`） | macOS 12+（Apple Silicon M 系列 & Intel 通用） |
+| **Windows 版** | [douyin-chat-turbo-v3.0.1-windows.zip](https://github.com/1992686510qq-hash/douyin-chat-turbo/releases/download/v3.0.1/douyin-chat-turbo-v3.0.1-windows.zip) | 解压后双击 `start.bat`（扫码可双击 `login.bat`） | Windows 10 / 11 (x64) |
+| **macOS 版** | [douyin-chat-turbo-v3.0.1-macos.zip](https://github.com/1992686510qq-hash/douyin-chat-turbo/releases/download/v3.0.1/douyin-chat-turbo-v3.0.1-macos.zip) | 解压后双击 `start.command`（扫码可双击 `login.command`） | macOS 12+（Apple Silicon M 系列 & Intel 通用） |
 
-> - 全部版本与校验文件（`SHA256SUMS.txt`）见 [GitHub Releases](https://github.com/1992686510qq-hash/douyin-chat-turbo/releases/tag/v3.0.0)。
+> - 全部版本与校验文件（`SHA256SUMS.txt`）见 [GitHub Releases](https://github.com/1992686510qq-hash/douyin-chat-turbo/releases/tag/v3.0.1)。
 > - macOS 首次双击若提示“无法验证开发者”，请右键点击 `start.command` →「打开」→「仍要打开」（或在解压目录执行一次 `xattr -dr com.apple.quarantine . && chmod +x *.command *.sh`）。
 > - 跨机迁移记录：将原机器的 `data/chat.db` 与 `data/media/` 拷贝到新机器同目录即可直接浏览；`data/browser_profile/` 绑定本机加密，不要跨机拷贝，在新机器重新登录即可。
 
@@ -25,7 +25,7 @@
 
 ### 纯 Python 多连接 Protobuf 采集引擎（V3）
 
-核心引擎 [extractor/web_scraper.py](extractor/web_scraper.py) 精简至 **246 行**，采集期**零浏览器开销**（Playwright 仅在首次登录或凭证过期时按需启动，常规采集全部经 `aiohttp` 并发连接池直连 IM 二进制接口）：
+核心引擎 [extractor/web_scraper.py](extractor/web_scraper.py) 精简至 **243 行**，采集期**零浏览器开销**（Playwright 仅在首次登录或凭证过期时按需启动，常规采集全部经 `aiohttp` 并发连接池直连 IM 二进制接口）：
 
 | 场景 | 实现机制 | 实测耗时 / 吞吐 |
 |------|----------|----------------|
@@ -236,7 +236,7 @@ python export.py --filter "会话名称" --output data/export.jsonl
 ```text
 douyin-chat-turbo/
 ├── extractor/               # 核心引擎：Protobuf 采集器、SQLite 模型、CENC/AES 解密、ChatLab 导出
-│   ├── web_scraper.py       # 246 行纯 Python 多连接 Protobuf V3 引擎
+│   ├── web_scraper.py       # 243 行纯 Python 多连接 Protobuf V3 引擎
 │   ├── video_downloader.py  # 原生视频 CENC 解密与 faststart 重封装回填
 │   ├── cenc.py              # MP4 CENC (AES-CTR) 解密实现
 │   ├── exporter.py          # ChatLab JSON / JSONL 导出器

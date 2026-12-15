@@ -3588,6 +3588,8 @@ let convFilterMap = {
 };
 let lastDiscoverStatus = 'idle';
 let lastDiscoverMsg = '';
+let lastScrapeStatus = '';
+let scrapePollTimer = null;
 let cronDirty = false;
 let cronInitialized = false;
 
@@ -3615,6 +3617,7 @@ async function loadStatus() {
 
     // Scrape status
     const ss = d.scrape;
+    lastScrapeStatus = ss.status;
     const se = document.getElementById('scrapeStatus');
     setStatusEl(se, ss.status);
     document.getElementById('scrapeBtn').disabled = ss.status === 'running';
@@ -3899,6 +3902,16 @@ async function loadDiscoverLog() {
   } catch {}
 }
 
+function fastPollScrape() {
+  clearTimeout(scrapePollTimer);
+  const deadline = Date.now() + 180000;
+  const tick = async () => {
+    await loadStatus();
+    if (lastScrapeStatus === 'running' && Date.now() < deadline) scrapePollTimer = setTimeout(tick, 250);
+  };
+  tick();
+}
+
 async function startScrape() {
   const incremental = document.getElementById('modeIncr').checked;
   const conversations = [...selectedMap.scraper];
@@ -3908,7 +3921,7 @@ async function startScrape() {
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({ incremental, conversations }),
   });
-  loadStatus();
+  fastPollScrape();
 }
 
 async function stopScrape() {
@@ -4379,7 +4392,8 @@ async function panelAuthCheck() {
       await loadSelections();
       await loadDiscoveredConvs();
       loadDiscoverLog();
-      loadStatus();
+      await loadStatus();
+      if (lastScrapeStatus === 'running') fastPollScrape();
       loadPasswordStatus();
       loadNotifyStatus();
       loadDownloadImages();
